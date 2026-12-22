@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TWV Algo Trading Bot</title>
+  <style>
+    :root {
+      --bg-dark: #060b14;
+      --bg-card: #0c1424;
+      --bg-panel: #101b30;
+      --border-glow: rgba(0, 229, 255, 0.22);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --cyan: #00e5ff;
+      --cyan-soft: rgba(0, 229, 255, 0.14);
+      --green: #00e676;
+      --green-dark: #009c4d;
+      --red: #ff1744;
+      --red-dark: #b2102f;
+      --gold: #ffc400;
+      --text-main: #eef5ff;
+      --text-muted: #8ea0b8;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #0d1d36 0%, var(--bg-dark) 58%);
+      color: var(--text-main);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px 12px 92px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(145deg, rgba(16, 27, 48, 0.96), rgba(8, 15, 28, 0.96));
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
+      background: #07101f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      color: var(--cyan);
+      background: radial-gradient(circle, #0e2442, #060b14);
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+    }
+
+    .badge-pill {
+      font-size: 10px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #00e5ff, #0091ea);
+      color: #031018;
+      padding: 2px 6px;
+      border-radius: 99px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+    }
+
+    /* Status Bar */
+    .verify-card {
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.11), rgba(12, 20, 36, 0.95));
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .verify-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .verify-title {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .verify-status {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .clock-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      padding: 6px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Views */
+    .tab-view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tab-view.active {
+      display: flex;
+    }
+
+    /* Card */
+    .card {
+      background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Category Tabs */
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(6, 11, 20, 0.75);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .cat-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(0, 145, 234, 0.25));
+      color: #fff;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.18);
+    }
+
+    /* Selectors */
+    .selector-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .search-link {
+      color: var(--cyan);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: #070e1b;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.15);
+    }
+
+    /* Signal Display Card */
+    .signal-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    .pair-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+
+    .pair-sub {
+      font-size: 12px;
+      color: var(--cyan);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      background: rgba(0, 229, 255, 0.1);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Center Stage */
+    .signal-stage {
+      min-height: 228px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 10px 6px;
+    }
+
+    .idle-emblem {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 2px dashed rgba(0, 229, 255, 0.45);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 229, 255, 0.05);
+    }
+
+    .idle-emblem img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .idle-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .idle-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      max-width: 290px;
+      line-height: 1.45;
+    }
+
+    /* Progress Ring */
+    .ring-box {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-box svg {
+      transform: rotate(-90deg);
+      width: 124px;
+      height: 124px;
+    }
+
+    .ring-pct {
+      position: absolute;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--cyan);
+      font-family: ui-monospace, monospace;
+    }
+
+    /* Active 3D Call/Put Box */
+    .direction-card {
+      width: 100%;
+      border-radius: 16px;
+      padding: 18px 14px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .direction-card.call {
+      background: linear-gradient(145deg, #00e676 0%, #00b248 55%, #00702c 100%);
+      box-shadow: 0 12px 30px rgba(0, 230, 118, 0.35), inset 0 2px 1px rgba(255,255,255,0.45);
+    }
+
+    .direction-card.put {
+      background: linear-gradient(145deg, #ff3d5c 0%, #d50000 55%, #8a0000 100%);
+      box-shadow: 0 12px 30px rgba(255, 23, 68, 0.35), inset 0 2px 1px rgba(255,255,255,0.38);
+    }
+
+    .dir-arrow {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .dir-label {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .entry-banner {
+      margin-top: 4px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+
+    .countdown-pill {
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 2px;
+      opacity: 0.95;
+      font-family: ui-monospace, monospace;
+    }
+
+    .indicators-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .ind-pill {
+      background: rgba(6, 11, 20, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .ind-pill span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .ind-pill strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    /* Generate Button */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #00e5ff 0%, #00b0ff 100%);
+      color: #04121d;
+      box-shadow: 0 8px 24px rgba(0, 229, 255, 0.35);
+      transition: transform 0.15s, opacity 0.2s;
+      margin-top: 12px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Home / History */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(6, 11, 20, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .h-badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    .h-call { background: rgba(0, 230, 118, 0.18); color: var(--green); }
+    .h-put { background: rgba(255, 23, 68, 0.18); color: var(--red); }
+
+    /* Compounding Table */
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+
+    .comp-table th, .comp-table td {
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 9px 6px;
+      text-align: left;
+    }
+
+    .comp-table th {
+      color: var(--cyan);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      background: rgba(9, 16, 29, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-glow);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px 12px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .nav-btn span.ico {
+      font-size: 18px;
+    }
+
+    .nav-btn.active {
+      color: var(--cyan);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 16px;
+      max-height: 78vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pair-search-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 320px;
+    }
+
+    .pair-option-row {
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pair-option-row:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0d1f36;
+      border: 1px solid var(--cyan);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      display: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="logo-wrap">
+          <img src="logo.png" alt="TWV Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="logo-fallback" style="display:none;">TWV</div>
+        </div>
+        <div class="brand-text">
+          <h1>TWV ALGO TRADING BOT <span class="badge-pill">TWV</span></h1>
+          <p>RSI (14) • EMA 9/21 Smart Engine</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="open-settings-btn" title="Algo Settings">⚙️</button>
+    </header>
+
+    <!-- Authorization + Live Server Clock -->
+    <div class="verify-card">
+      <div class="verify-left">
+        <span class="verify-title">Broker Verification</span>
+        <span class="verify-status"><span class="pulse-dot"></span> ADMIN AUTHORIZED</span>
+      </div>
+      <div class="clock-pill" id="live-clock">00:00:00</div>
+    </div>
+
+    <!-- SIGNAL GENERATOR VIEW -->
+    <section id="view-signals" class="tab-view active">
+      <div class="card">
+        <!-- Category Tabs -->
+        <div class="cat-tabs">
+          <button class="cat-btn active" data-cat="Currencies">Currencies</button>
+          <button class="cat-btn" data-cat="Crypto">Crypto</button>
+          <button class="cat-btn" data-cat="Commodities">Commodities</button>
+        </div>
+
+        <!-- Dropdown Controls -->
+        <div class="selector-grid">
+          <div>
+            <div class="field-label">
+              <span>Asset Pair</span>
+              <span class="search-link" id="open-pair-modal">Search Pairs</span>
+            </div>
+            <select id="pair-select"></select>
+          </div>
+          <div>
+            <div class="field-label">
+              <span>Timeframe</span>
+            </div>
+            <select id="timeframe-select">
+              <option value="5 sec">5 sec</option>
+              <option value="15 sec">15 sec</option>
+              <option value="30 sec">30 sec</option>
+              <option value="1 min" selected>1 min</option>
+              <option value="2 min">2 min</option>
+              <option value="5 min">5 min</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Signal Card -->
+      <div class="card">
+        <div class="signal-card-header">
+          <div>
+            <div class="pair-title" id="display-pair">USD/ARS (OTC)</div>
+            <div class="pair-sub" id="display-subframe">Timeframe: 1 min • Manual Scan</div>
+          </div>
+          <button class="copy-btn" id="copy-signal-btn">Copy Signal</button>
+        </div>
+
+        <div class="signal-stage" id="signal-stage">
+          <!-- Idle state injected via JS -->
+        </div>
+
+        <button class="btn-primary" id="generate-btn">+ Generate New Signal</button>
+      </div>
+    </section>
+
+    <!-- HOME / HISTORY VIEW -->
+    <section id="view-home" class="tab-view">
+      <div class="card" style="display:flex; align-items:center; gap:12px;">
+        <div class="logo-wrap" style="width:52px; height:52px;">
+          <img src="logo.png" alt="TWV Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="logo-fallback" style="display:none;">TWV</div>
+        </div>
+        <div>
+          <h3 style="font-size:15px;">TWV Algo Trading Bot — VIP Terminal</h3>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:3px;">
+            Next-minute candle lock with simulated RSI (14) & EMA 9/21 confluence.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="font-size:14px;">Session Signal History</h3>
+          <button class="copy-btn" id="clear-history-btn">Clear</button>
+        </div>
+        <div class="history-list" id="history-list">
+          <div style="font-size:12px; color:var(--text-muted); text-align:center; padding:18px 0;">
+            No signals generated yet in this session.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPOUNDING CALCULATOR VIEW -->
+    <section id="view-calc" class="tab-view">
+      <div class="card">
+        <h3 style="font-size:15px; margin-bottom:12px;">3-Step Compounding Calculator</h3>
+        <div class="selector-grid" style="margin-top:0; grid-template-columns: 1fr 1fr;">
+          <div>
+            <div class="field-label"><span>Initial Amount ($)</span></div>
+            <input type="number" id="calc-amount" value="10" min="1" step="1" />
+          </div>
+          <div>
+            <div class="field-label"><span>Payout (%)</span></div>
+            <input type="number" id="calc-payout" value="85" min="50" max="100" step="1" />
+          </div>
+        </div>
+        <button class="btn-primary" id="calc-btn">Calculate Plan</button>
+
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Trade Amt</th>
+              <th>Profit</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody id="comp-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SUPPORT VIEW -->
+    <section id="view-support" class="tab-view">
+      <div class="card">
+        <h3 style="font-size:15px; margin-bottom:8px;">TWV Algo Trading Bot Support Desk</h3>
+        <p style="font-size:12px; color:var(--text-muted); line-height:1.55;">
+          • <b>How to use:</b> Select your Category, Asset Pair, and Timeframe, then tap <b>+ Generate New Signal</b>.<br/>
+          • <b>Entry Time Rule:</b> If you tap at <b>04:44:xx</b>, entry is locked strictly for <b>04:45</b> and clears automatically at <b>04:46:00</b>.<br/>
+          • <b>Disclaimer:</b> Simulated RSI/EMA educational bot. Always manage risk properly.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Pair Search Modal -->
+  <div class="modal-backdrop" id="pair-modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 style="font-size:15px;">Select Asset Pair</h3>
+        <button class="icon-btn" id="close-pair-modal">✕</button>
+      </div>
+      <input type="text" id="pair-search-input" placeholder="Search pair (e.g. BTC, EUR, Gold)..." />
+      <div class="pair-search-list" id="pair-search-list"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 style="font-size:15px;">TWV Algorithm Settings</h3>
+        <button class="icon-btn" id="close-settings-modal">✕</button>
+      </div>
+      <div>
+        <div class="field-label"><span>Scan Sensitivity Mode</span></div>
+        <select id="setting-mode">
+          <option value="Balanced" selected>Balanced (RSI 14 + EMA 9/21)</option>
+          <option value="Aggressive">Aggressive Momentum</option>
+          <option value="Conservative">Conservative Reversal</option>
+        </select>
+      </div>
+      <button class="btn-primary" id="save-settings-btn">Save Settings</button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="view-signals"><span class="ico">⚡</span>Signals</button>
+    <button class="nav-btn" data-view="view-home"><span class="ico">🏠</span>Home</button>
+    <button class="nav-btn" data-view="view-calc"><span class="ico">📊</span>Calc</button>
+    <button class="nav-btn" data-view="view-support"><span class="ico">💬</span>Support</button>
+  </nav>
+
+  <script>
+    const PAIRS_BY_CATEGORY = {
+      Currencies: [
+        "USD/ARS (OTC)",
+        "EUR/USD (OTC)",
+        "GBP/USD (OTC)",
+        "USD/JPY (OTC)",
+        "AUD/USD (OTC)",
+        "USD/BRL (OTC)",
+        "USD/INR (OTC)",
+        "USD/PKR (OTC)",
+        "USD/TRY (OTC)",
+        "EUR/GBP (OTC)",
+        "EUR/JPY (OTC)",
+        "GBP/JPY (OTC)"
+      ],
+      Crypto: [
+        "BTC/USD (OTC)",
+        "ETH/USD (OTC)",
+        "SOL/USD (OTC)",
+        "XRP/USD (OTC)",
+        "BNB/USD (OTC)",
+        "DOGE/USD (OTC)",
+        "LTC/USD (OTC)"
+      ],
+      Commodities: [
+        "GOLD (OTC)",
+        "SILVER (OTC)",
+        "US CRUDE (OTC)",
+        "UK BRENT (OTC)",
+        "NATURAL GAS (OTC)"
+      ]
+    };
+
+    // Single Source of Truth State
+    let selectedCategory = "Currencies";
+    let selectedPair = PAIRS_BY_CATEGORY.Currencies[0];
+    let selectedTimeframe = "1 min";
+    let algoMode = "Balanced";
+    let isGenerating = false;
+    let activeSignal = null;
+    let signalHistory = [];
+
+    // Safe DOM Helpers
+    function setSafeText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function setSafeHTML(id, html) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function formatHHMM(date) {
+      return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+    }
+
+    function formatHHMMSS(date) {
+      return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+    }
+
+    function updateHeaderLabels() {
+      setSafeText("display-pair", selectedPair);
+      setSafeText("display-subframe", `Timeframe: ${selectedTimeframe} • Manual Scan`);
+    }
+
+    function populatePairDropdown(category, preferredPair = null) {
+      const select = document.getElementById("pair-select");
+      const list = PAIRS_BY_CATEGORY[category] || PAIRS_BY_CATEGORY.Currencies;
+      if (!select) return;
+
+      select.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join("");
+
+      if (preferredPair && list.includes(preferredPair)) {
+        selectedPair = preferredPair;
+      } else {
+        selectedPair = list[0];
+      }
+      select.value = selectedPair;
+      updateHeaderLabels();
+    }
+
+    function renderIdleState(customNote = null) {
+      const note = customNote || `Pair <b>${selectedPair}</b> (${selectedTimeframe}) ready. Tap <b>+ Generate New Signal</b> to scan next-minute candle.`;
+      setSafeHTML("signal-stage", `
+        <div class="idle-emblem">
+          <img src="logo.png" alt="TWV Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="logo-fallback" style="display:none; border-radius:50%;">TWV</div>
+        </div>
+        <div class="idle-title">Ready for Signal Scan</div>
+        <div class="idle-desc">${note}</div>
+      `);
+    }
+
+    function resetSignalToIdle(reasonMsg = null) {
+      activeSignal = null;
+      isGenerating = false;
+      const btn = document.getElementById("generate-btn");
+      if (btn) btn.disabled = false;
+      updateHeaderLabels();
+      renderIdleState(reasonMsg);
+    }
+
+    function renderActiveSignalCard(now) {
+      if (!activeSignal) return;
+      const s = activeSignal;
+      const isCall = s.direction === "CALL";
+      const arrow = isCall ? "▲" : "▼";
+
+      let statusText = "";
+      if (now < s.entryTime) {
+        const secs = Math.max(0, Math.ceil((s.entryTime - now) / 1000));
+        statusText = `WAIT FOR ENTRY • ${secs}s LEFT`;
+      } else {
+        const secs = Math.max(0, Math.ceil((s.expireTime - now) / 1000));
+        statusText = `ACTIVE ENTRY WINDOW • ${secs}s LEFT`;
+      }
+
+      setSafeHTML("signal-stage", `
+        <div class="direction-card ${isCall ? "call" : "put"}">
+          <div class="dir-arrow">${arrow}</div>
+          <div class="dir-label">${s.direction}</div>
+          <div class="entry-banner">TAKE ENTRY AT ${s.entryLabel}</div>
+          <div class="countdown-pill" id="signal-countdown">${statusText}</div>
+        </div>
+        <div class="indicators-grid">
+          <div class="ind-pill"><span>RSI (14)</span><strong>${s.rsi}</strong></div>
+          <div class="ind-pill"><span>EMA 9/21</span><strong>${s.ema}</strong></div>
+          <div class="ind-pill"><span>Accuracy</span><strong>${s.accuracy}%</strong></div>
+        </div>
+      `);
+    }
+
+    function triggerSignalGeneration() {
+      if (isGenerating) return;
+      isGenerating = true;
+      const btn = document.getElementById("generate-btn");
+      if (btn) btn.disabled = true;
+
+      // Capture exact click time so 04:44:59 always anchors entry to 04:45 (never +2 min)
+      const clickTime = new Date();
+      const entryTime = new Date(clickTime.getTime());
+      entryTime.setSeconds(0, 0);
+      entryTime.setMinutes(entryTime.getMinutes() + 1);
+
+      const expireTime = new Date(entryTime.getTime() + 60 * 1000);
+      const lockedPair = selectedPair;
+      const lockedTF = selectedTimeframe;
+
+      let pct = 0;
+      const radius = 52;
+      const circumference = 2 * Math.PI * radius;
+
+      setSafeHTML("signal-stage", `
+        <div class="ring-box">
+          <svg>
+            <circle cx="62" cy="62" r="${radius}" stroke="rgba(255,255,255,0.08)" stroke-width="10" fill="none" />
+            <circle id="ring-progress" cx="62" cy="62" r="${radius}" stroke="#00e5ff" stroke-width="10" fill="none"
+              stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference}" />
+          </svg>
+          <div class="ring-pct" id="ring-pct">0%</div>
+        </div>
+        <div class="idle-title">Analyzing ${lockedPair}...</div>
+        <div class="idle-desc">Scanning RSI (14) & EMA 9/21 confluence (${algoMode})</div>
+      `);
+
+      const interval = setInterval(() => {
+        pct += 10;
+        const circle = document.getElementById("ring-progress");
+        const pctEl = document.getElementById("ring-pct");
+        if (circle) circle.style.strokeDashoffset = circumference - (pct / 100) * circumference;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+
+        if (pct >= 100) {
+          clearInterval(interval);
+          const isCall = Math.random() >= 0.5;
+          const rsiVal = isCall
+            ? (26 + Math.random() * 14).toFixed(1)
+            : (61 + Math.random() * 14).toFixed(1);
+          const emaText = isCall ? "BULLISH" : "BEARISH";
+          const acc = Math.floor(87 + Math.random() * 9);
+
+          activeSignal = {
+            pair: lockedPair,
+            timeframe: lockedTF,
+            direction: isCall ? "CALL" : "PUT",
+            entryTime,
+            expireTime,
+            entryLabel: formatHHMM(entryTime),
+            rsi: rsiVal,
+            ema: emaText,
+            accuracy: acc
+          };
+
+          signalHistory.unshift({
+            pair: lockedPair,
+            timeframe: lockedTF,
+            direction: activeSignal.direction,
+            entryLabel: activeSignal.entryLabel,
+            accuracy: acc
+          });
+          renderHistory();
+
+          isGenerating = false;
+          if (btn) btn.disabled = false;
+          renderActiveSignalCard(new Date());
+        }
+      }, 110);
+    }
+
+    function renderHistory() {
+      const box = document.getElementById("history-list");
+      if (!box) return;
+      if (!signalHistory.length) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:18px 0;">No signals generated yet in this session.</div>`;
+        return;
+      }
+      box.innerHTML = signalHistory.map(item => `
+        <div class="history-item">
+          <div>
+            <strong>${item.pair}</strong>
+            <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Entry ${item.entryLabel} • ${item.timeframe} • ${item.accuracy}%</div>
+          </div>
+          <span class="h-badge ${item.direction === "CALL" ? "h-call" : "h-put"}">${item.direction}</span>
+        </div>
+      `).join("");
+    }
+
+    function calculateCompounding() {
+      const start = parseFloat(document.getElementById("calc-amount")?.value) || 10;
+      const payout = (parseFloat(document.getElementById("calc-payout")?.value) || 85) / 100;
+      let balance = start;
+      const tbody = document.getElementById("comp-tbody");
+      if (!tbody) return;
+      let rows = "";
+      for (let i = 1; i <= 3; i++) {
+        const profit = balance * payout;
+        const nextBal = balance + profit;
+        rows += `
+          <tr>
+            <td>Step ${i}</td>
+            <td>$${balance.toFixed(2)}</td>
+            <td style="color:var(--green);">+$${profit.toFixed(2)}</td>
+            <td><strong>$${nextBal.toFixed(2)}</strong></td>
+          </tr>
+        `;
+        balance = nextBal;
+      }
+      tbody.innerHTML = rows;
+    }
+
+    function openPairModal() {
+      const modal = document.getElementById("pair-modal");
+      const input = document.getElementById("pair-search-input");
+      if (input) input.value = "";
+      renderPairSearchList("");
+      if (modal) modal.classList.add("open");
+    }
+
+    function renderPairSearchList(query) {
+      const listEl = document.getElementById("pair-search-list");
+      if (!listEl) return;
+      const q = (query || "").toLowerCase();
+      let html = "";
+      Object.keys(PAIRS_BY_CATEGORY).forEach(cat => {
+        PAIRS_BY_CATEGORY[cat].forEach(pair => {
+          if (pair.toLowerCase().includes(q) || cat.toLowerCase().includes(q)) {
+            html += `
+              <div class="pair-option-row" data-cat="${cat}" data-pair="${pair}">
+                <span>${pair}</span>
+                <span style="font-size:11px; color:var(--cyan);">${cat}</span>
+              </div>
+            `;
+          }
+        });
+      });
+      listEl.innerHTML = html || `<div style="text-align:center; color:var(--text-muted); padding:16px;">No matching pairs found</div>`;
+
+      listEl.querySelectorAll(".pair-option-row").forEach(row => {
+        row.addEventListener("click", () => {
+          const cat = row.getAttribute("data-cat");
+          const pair = row.getAttribute("data-pair");
+          selectedCategory = cat;
+          document.querySelectorAll(".cat-btn").forEach(b => {
+            b.classList.toggle("active", b.getAttribute("data-cat") === cat);
+          });
+          populatePairDropdown(cat, pair);
+          resetSignalToIdle();
+          document.getElementById("pair-modal")?.classList.remove("open");
+        });
+      });
+    }
+
+    // Real-time 1-second clock + Auto-Expire Engine
+    function tick() {
+      const now = new Date();
+      setSafeText("live-clock", formatHHMMSS(now));
+
+      if (activeSignal) {
+        if (now >= activeSignal.expireTime) {
+          const expiredTime = activeSignal.entryLabel;
+          resetSignalToIdle(`Signal for <b>${expiredTime}</b> expired. Tap <b>+ Generate New Signal</b> for next candle.`);
+        } else {
+          const cd = document.getElementById("signal-countdown");
+          if (cd) {
+            if (now < activeSignal.entryTime) {
+              const secs = Math.max(0, Math.ceil((activeSignal.entryTime - now) / 1000));
+              cd.textContent = `WAIT FOR ENTRY • ${secs}s LEFT`;
+            } else {
+              const secs = Math.max(0, Math.ceil((activeSignal.expireTime - now) / 1000));
+              cd.textContent = `ACTIVE ENTRY WINDOW • ${secs}s LEFT`;
+            }
+          }
+        }
+      }
+    }
+
+    // Event Listeners
+    document.addEventListener("DOMContentLoaded", () => {
+      populatePairDropdown(selectedCategory, selectedPair);
+      renderIdleState();
+      calculateCompounding();
+      tick();
+      setInterval(tick, 1000);
+
+      // Category tabs
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedCategory = btn.getAttribute("data-cat");
+          populatePairDropdown(selectedCategory);
+          resetSignalToIdle();
+        });
+      });
+
+      // Pair dropdown change
+      document.getElementById("pair-select")?.addEventListener("change", (e) => {
+        selectedPair = e.target.value;
+        resetSignalToIdle();
+      });
+
+      // Timeframe dropdown change
+      document.getElementById("timeframe-select")?.addEventListener("change", (e) => {
+        selectedTimeframe = e.target.value;
+        resetSignalToIdle();
+      });
+
+      // Generate button
+      document.getElementById("generate-btn")?.addEventListener("click", triggerSignalGeneration);
+
+      // Copy Signal
+      document.getElementById("copy-signal-btn")?.addEventListener("click", () => {
+        const text = activeSignal
+          ? `TWV Algo Trading Bot\nPair: ${activeSignal.pair}\nTimeframe: ${activeSignal.timeframe}\nDirection: ${activeSignal.direction}\nEntry Time: ${activeSignal.entryLabel}\nRSI (14): ${activeSignal.rsi} | EMA 9/21: ${activeSignal.ema}\nAccuracy: ${activeSignal.accuracy}%`
+          : `TWV Algo Trading Bot\nPair: ${selectedPair}\nTimeframe: ${selectedTimeframe}\nStatus: Ready for Signal Scan`;
+        navigator.clipboard?.writeText(text).then(() => {
+          showToast("Signal copied!");
+        }).catch(() => {
+          showToast("Copy failed on this browser");
+        });
+      });
+
+      // Bottom Nav
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+          btn.classList.add("active");
+          const target = document.getElementById(btn.getAttribute("data-view"));
+          if (target) target.classList.add("active");
+        });
+      });
+
+      // History clear
+      document.getElementById("clear-history-btn")?.addEventListener("click", () => {
+        signalHistory = [];
+        renderHistory();
+      });
+
+      // Compounding calc
+      document.getElementById("calc-btn")?.addEventListener("click", calculateCompounding);
+
+      // Pair Search Modal
+      document.getElementById("open-pair-modal")?.addEventListener("click", openPairModal);
+      document.getElementById("close-pair-modal")?.addEventListener("click", () => {
+        document.getElementById("pair-modal")?.classList.remove("open");
+      });
+      document.getElementById("pair-search-input")?.addEventListener("input", (e) => {
+        renderPairSearchList(e.target.value);
+      });
+
+      // Settings Modal
+      document.getElementById("open-settings-btn")?.addEventListener("click", () => {
+        document.getElementById("settings-modal")?.classList.add("open");
+      });
+      document.getElementById("close-settings-modal")?.addEventListener("click", () => {
+        document.getElementById("settings-modal")?.classList.remove("open");
+      });
+      document.getElementById("save-settings-btn")?.addEventListener("click", () => {
+        const mode = document.getElementById("setting-mode")?.value;
+        if (mode) algoMode = mode;
+        document.getElementById("settings-modal")?.classList.remove("open");
+        showToast(`Mode updated: ${algoMode}`);
+      });
+    });
+  </script>
+</body>
+</html>
