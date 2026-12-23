@@ -240,7 +240,7 @@
       border: 1px solid var(--border-subtle);
     }
 
-    .cat-btn {
+    .cat-btn, .bulk-cat-btn {
       border: none;
       background: transparent;
       color: var(--text-muted);
@@ -252,7 +252,7 @@
       transition: 0.2s;
     }
 
-    .cat-btn.active {
+    .cat-btn.active, .bulk-cat-btn.active {
       background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(0, 145, 234, 0.25));
       color: #fff;
       border: 1px solid rgba(0, 229, 255, 0.45);
@@ -494,6 +494,82 @@
       font-weight: 800;
     }
 
+    /* Bulk 10-Screen Grid */
+    .bulk-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .bulk-screen {
+      border-radius: 14px;
+      padding: 12px 10px;
+      background: #070e1b;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bulk-screen.call {
+      border-color: rgba(0, 230, 118, 0.45);
+      background: linear-gradient(160deg, rgba(0, 230, 118, 0.16) 0%, #070f1d 70%);
+    }
+
+    .bulk-screen.put {
+      border-color: rgba(255, 23, 68, 0.45);
+      background: linear-gradient(160deg, rgba(255, 23, 68, 0.16) 0%, #070f1d 70%);
+    }
+
+    .bulk-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .bulk-time {
+      color: var(--cyan);
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      background: rgba(0, 229, 255, 0.1);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 229, 255, 0.25);
+    }
+
+    .bulk-dir {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin: 2px 0;
+    }
+
+    .bulk-dir.call { color: var(--green); }
+    .bulk-dir.put { color: var(--red); }
+
+    .bulk-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 6px;
+      font-weight: 700;
+    }
+
+    .bulk-meta strong {
+      color: #fff;
+    }
+
     /* Generate Button */
     .btn-primary {
       width: 100%;
@@ -570,7 +646,7 @@
       text-transform: uppercase;
     }
 
-    /* Bottom Nav */
+    /* Bottom Nav (5 Tabs) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -582,8 +658,8 @@
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border-glow);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px 12px;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 12px;
       z-index: 50;
     }
 
@@ -591,18 +667,18 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
       cursor: pointer;
-      padding: 4px;
+      padding: 4px 2px;
     }
 
     .nav-btn span.ico {
-      font-size: 18px;
+      font-size: 17px;
     }
 
     .nav-btn.active {
@@ -717,17 +793,15 @@
       <div class="clock-pill" id="live-clock">00:00:00</div>
     </div>
 
-    <!-- SIGNAL GENERATOR VIEW -->
+    <!-- SINGLE SIGNAL GENERATOR VIEW -->
     <section id="view-signals" class="tab-view active">
       <div class="card">
-        <!-- Category Tabs -->
         <div class="cat-tabs">
           <button class="cat-btn active" data-cat="Currencies">Currencies</button>
           <button class="cat-btn" data-cat="Crypto">Crypto</button>
           <button class="cat-btn" data-cat="Commodities">Commodities</button>
         </div>
 
-        <!-- Dropdown Controls -->
         <div class="selector-grid">
           <div>
             <div class="field-label">
@@ -752,7 +826,6 @@
         </div>
       </div>
 
-      <!-- Main Signal Card -->
       <div class="card">
         <div class="signal-card-header">
           <div>
@@ -762,11 +835,61 @@
           <button class="copy-btn" id="copy-signal-btn">Copy Signal</button>
         </div>
 
-        <div class="signal-stage" id="signal-stage">
-          <!-- Idle state injected via JS -->
-        </div>
+        <div class="signal-stage" id="signal-stage"></div>
 
         <button class="btn-primary" id="generate-btn">+ Generate New Signal</button>
+      </div>
+    </section>
+
+    <!-- BULK 10 SIGNALS VIEW -->
+    <section id="view-bulk" class="tab-view">
+      <div class="card">
+        <div class="cat-tabs">
+          <button class="bulk-cat-btn active" data-cat="Currencies">Currencies</button>
+          <button class="bulk-cat-btn" data-cat="Crypto">Crypto</button>
+          <button class="bulk-cat-btn" data-cat="Commodities">Commodities</button>
+        </div>
+
+        <div class="selector-grid">
+          <div>
+            <div class="field-label">
+              <span>Asset Pair (Bulk)</span>
+            </div>
+            <select id="bulk-pair-select"></select>
+          </div>
+          <div>
+            <div class="field-label">
+              <span>Timeframe</span>
+            </div>
+            <select id="bulk-timeframe-select">
+              <option value="5 sec">5 sec</option>
+              <option value="15 sec">15 sec</option>
+              <option value="30 sec">30 sec</option>
+              <option value="1 min" selected>1 min</option>
+              <option value="2 min">2 min</option>
+              <option value="5 min">5 min</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="bulk-generate-btn">⚡ Generate 10 Bulk Signals</button>
+      </div>
+
+      <div class="card">
+        <div class="signal-card-header" style="margin-bottom:10px; padding-bottom:10px;">
+          <div>
+            <div class="pair-title" id="bulk-display-pair" style="font-size:16px;">USD/ARS (OTC)</div>
+            <div class="pair-sub" id="bulk-display-sub">Next 10 Candles • 1 min</div>
+          </div>
+          <button class="copy-btn" id="copy-bulk-btn">Copy All</button>
+        </div>
+
+        <div id="bulk-container">
+          <div style="text-align:center; padding:26px 10px; color:var(--text-muted); font-size:12px; line-height:1.5;">
+            Pair aur timeframe select karke <b>Generate 10 Bulk Signals</b> dabao.<br/>
+            Bot ek sath aane wale 10 candles ke signals 10 alag screens pe dikhayega.
+          </div>
+        </div>
       </div>
     </section>
 
@@ -833,8 +956,8 @@
       <div class="card">
         <h3 style="font-size:15px; margin-bottom:8px;">TWV Algo Trading Bot Support Desk</h3>
         <p style="font-size:12px; color:var(--text-muted); line-height:1.55;">
-          • <b>How to use:</b> Select your Category, Asset Pair, and Timeframe, then tap <b>+ Generate New Signal</b>.<br/>
-          • <b>Entry Time Rule:</b> If you tap at <b>04:44:xx</b>, entry is locked strictly for <b>04:45</b> and clears automatically at <b>04:46:00</b>.<br/>
+          • <b>Single Mode:</b> Select Pair & Timeframe, then tap <b>+ Generate New Signal</b> for the exact next-minute entry.<br/>
+          • <b>Bulk Mode:</b> Open the <b>Bulk</b> tab to generate 10 consecutive upcoming signals at once on 10 separate cards.<br/>
           • <b>Disclaimer:</b> Simulated RSI/EMA educational bot. Always manage risk properly.
         </p>
       </div>
@@ -875,6 +998,7 @@
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-view="view-signals"><span class="ico">⚡</span>Signals</button>
+    <button class="nav-btn" data-view="view-bulk"><span class="ico">🗂️</span>Bulk</button>
     <button class="nav-btn" data-view="view-home"><span class="ico">🏠</span>Home</button>
     <button class="nav-btn" data-view="view-calc"><span class="ico">📊</span>Calc</button>
     <button class="nav-btn" data-view="view-support"><span class="ico">💬</span>Support</button>
@@ -914,7 +1038,7 @@
       ]
     };
 
-    // Single Source of Truth State
+    // Single Signal State
     let selectedCategory = "Currencies";
     let selectedPair = PAIRS_BY_CATEGORY.Currencies[0];
     let selectedTimeframe = "1 min";
@@ -923,7 +1047,12 @@
     let activeSignal = null;
     let signalHistory = [];
 
-    // Safe DOM Helpers
+    // Bulk Signals State
+    let bulkCategory = "Currencies";
+    let bulkPair = PAIRS_BY_CATEGORY.Currencies[0];
+    let bulkTimeframe = "1 min";
+    let bulkSignals = [];
+
     function setSafeText(id, text) {
       const el = document.getElementById(id);
       if (el) el.textContent = text;
@@ -955,25 +1084,44 @@
       return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
     }
 
+    function getTimeframeSeconds(tf) {
+      if (tf === "5 sec") return 5;
+      if (tf === "15 sec") return 15;
+      if (tf === "30 sec") return 30;
+      if (tf === "1 min") return 60;
+      if (tf === "2 min") return 120;
+      if (tf === "5 min") return 300;
+      return 60;
+    }
+
     function updateHeaderLabels() {
       setSafeText("display-pair", selectedPair);
       setSafeText("display-subframe", `Timeframe: ${selectedTimeframe} • Manual Scan`);
+    }
+
+    function updateBulkHeaderLabels() {
+      setSafeText("bulk-display-pair", bulkPair);
+      setSafeText("bulk-display-sub", `Next 10 Candles • ${bulkTimeframe}`);
     }
 
     function populatePairDropdown(category, preferredPair = null) {
       const select = document.getElementById("pair-select");
       const list = PAIRS_BY_CATEGORY[category] || PAIRS_BY_CATEGORY.Currencies;
       if (!select) return;
-
       select.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join("");
-
-      if (preferredPair && list.includes(preferredPair)) {
-        selectedPair = preferredPair;
-      } else {
-        selectedPair = list[0];
-      }
+      selectedPair = (preferredPair && list.includes(preferredPair)) ? preferredPair : list[0];
       select.value = selectedPair;
       updateHeaderLabels();
+    }
+
+    function populateBulkPairDropdown(category, preferredPair = null) {
+      const select = document.getElementById("bulk-pair-select");
+      const list = PAIRS_BY_CATEGORY[category] || PAIRS_BY_CATEGORY.Currencies;
+      if (!select) return;
+      select.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join("");
+      bulkPair = (preferredPair && list.includes(preferredPair)) ? preferredPair : list[0];
+      select.value = bulkPair;
+      updateBulkHeaderLabels();
     }
 
     function renderIdleState(customNote = null) {
@@ -1033,7 +1181,6 @@
       const btn = document.getElementById("generate-btn");
       if (btn) btn.disabled = true;
 
-      // Capture exact click time so 04:44:59 always anchors entry to 04:45 (never +2 min)
       const clickTime = new Date();
       const entryTime = new Date(clickTime.getTime());
       entryTime.setSeconds(0, 0);
@@ -1102,6 +1249,77 @@
           renderActiveSignalCard(new Date());
         }
       }, 110);
+    }
+
+    function generateBulkSignals() {
+      const btn = document.getElementById("bulk-generate-btn");
+      if (btn) btn.disabled = true;
+
+      const clickTime = new Date();
+      const stepSec = getTimeframeSeconds(bulkTimeframe);
+      const isSecondTF = stepSec < 60;
+
+      // Anchor first candle to the exact next minute boundary (or next step for seconds)
+      const baseTime = new Date(clickTime.getTime());
+      if (isSecondTF) {
+        baseTime.setMilliseconds(0);
+        const rem = stepSec - (baseTime.getSeconds() % stepSec);
+        baseTime.setSeconds(baseTime.getSeconds() + rem);
+      } else {
+        baseTime.setSeconds(0, 0);
+        baseTime.setMinutes(baseTime.getMinutes() + 1);
+      }
+
+      bulkSignals = [];
+      for (let i = 0; i < 10; i++) {
+        const entryDate = new Date(baseTime.getTime() + i * stepSec * 1000);
+        const isCall = Math.random() >= 0.5;
+        const rsiVal = isCall
+          ? (25 + Math.random() * 15).toFixed(1)
+          : (60 + Math.random() * 15).toFixed(1);
+        const acc = Math.floor(86 + Math.random() * 10);
+
+        bulkSignals.push({
+          index: i + 1,
+          pair: bulkPair,
+          timeframe: bulkTimeframe,
+          entryLabel: isSecondTF ? formatHHMMSS(entryDate) : formatHHMM(entryDate),
+          direction: isCall ? "CALL" : "PUT",
+          rsi: rsiVal,
+          ema: isCall ? "BULL" : "BEAR",
+          accuracy: acc
+        });
+      }
+
+      renderBulkGrid();
+      if (btn) btn.disabled = false;
+      showToast(`10 Bulk Signals generated for ${bulkPair}`);
+    }
+
+    function renderBulkGrid() {
+      const box = document.getElementById("bulk-container");
+      if (!box) return;
+      if (!bulkSignals.length) return;
+
+      box.innerHTML = `<div class="bulk-grid">` + bulkSignals.map(s => {
+        const isCall = s.direction === "CALL";
+        return `
+          <div class="bulk-screen ${isCall ? "call" : "put"}">
+            <div class="bulk-top">
+              <span>#${s.index} • ${s.timeframe}</span>
+              <span class="bulk-time">${s.entryLabel}</span>
+            </div>
+            <div class="bulk-dir ${isCall ? "call" : "put"}">
+              ${isCall ? "▲ CALL" : "▼ PUT"}
+            </div>
+            <div class="bulk-meta">
+              <span>RSI <strong>${s.rsi}</strong></span>
+              <span>EMA <strong>${s.ema}</strong></span>
+              <span><strong>${s.accuracy}%</strong></span>
+            </div>
+          </div>
+        `;
+      }).join("") + `</div>`;
     }
 
     function renderHistory() {
@@ -1187,7 +1405,6 @@
       });
     }
 
-    // Real-time 1-second clock + Auto-Expire Engine
     function tick() {
       const now = new Date();
       setSafeText("live-clock", formatHHMMSS(now));
@@ -1211,15 +1428,15 @@
       }
     }
 
-    // Event Listeners
     document.addEventListener("DOMContentLoaded", () => {
       populatePairDropdown(selectedCategory, selectedPair);
+      populateBulkPairDropdown(bulkCategory, bulkPair);
       renderIdleState();
       calculateCompounding();
       tick();
       setInterval(tick, 1000);
 
-      // Category tabs
+      // Single Mode Category Tabs
       document.querySelectorAll(".cat-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
@@ -1230,31 +1447,57 @@
         });
       });
 
-      // Pair dropdown change
       document.getElementById("pair-select")?.addEventListener("change", (e) => {
         selectedPair = e.target.value;
         resetSignalToIdle();
       });
 
-      // Timeframe dropdown change
       document.getElementById("timeframe-select")?.addEventListener("change", (e) => {
         selectedTimeframe = e.target.value;
         resetSignalToIdle();
       });
 
-      // Generate button
       document.getElementById("generate-btn")?.addEventListener("click", triggerSignalGeneration);
 
-      // Copy Signal
+      // Bulk Mode Category Tabs
+      document.querySelectorAll(".bulk-cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".bulk-cat-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          bulkCategory = btn.getAttribute("data-cat");
+          populateBulkPairDropdown(bulkCategory);
+        });
+      });
+
+      document.getElementById("bulk-pair-select")?.addEventListener("change", (e) => {
+        bulkPair = e.target.value;
+        updateBulkHeaderLabels();
+      });
+
+      document.getElementById("bulk-timeframe-select")?.addEventListener("change", (e) => {
+        bulkTimeframe = e.target.value;
+        updateBulkHeaderLabels();
+      });
+
+      document.getElementById("bulk-generate-btn")?.addEventListener("click", generateBulkSignals);
+
+      // Copy Single Signal
       document.getElementById("copy-signal-btn")?.addEventListener("click", () => {
         const text = activeSignal
           ? `TWV Algo Trading Bot\nPair: ${activeSignal.pair}\nTimeframe: ${activeSignal.timeframe}\nDirection: ${activeSignal.direction}\nEntry Time: ${activeSignal.entryLabel}\nRSI (14): ${activeSignal.rsi} | EMA 9/21: ${activeSignal.ema}\nAccuracy: ${activeSignal.accuracy}%`
           : `TWV Algo Trading Bot\nPair: ${selectedPair}\nTimeframe: ${selectedTimeframe}\nStatus: Ready for Signal Scan`;
-        navigator.clipboard?.writeText(text).then(() => {
-          showToast("Signal copied!");
-        }).catch(() => {
-          showToast("Copy failed on this browser");
-        });
+        navigator.clipboard?.writeText(text).then(() => showToast("Signal copied!")).catch(() => showToast("Copy failed"));
+      });
+
+      // Copy All 10 Bulk Signals
+      document.getElementById("copy-bulk-btn")?.addEventListener("click", () => {
+        if (!bulkSignals.length) {
+          showToast("Pehle Bulk Signals generate karo!");
+          return;
+        }
+        const header = `TWV Algo Trading Bot — BULK (10 Signals)\nPair: ${bulkPair} | Timeframe: ${bulkTimeframe}\n----------------------------\n`;
+        const lines = bulkSignals.map(s => `${s.entryLabel} | ${s.direction === "CALL" ? "CALL ▲" : "PUT ▼"} | RSI ${s.rsi} | ${s.accuracy}%`).join("\n");
+        navigator.clipboard?.writeText(header + lines).then(() => showToast("All 10 signals copied!")).catch(() => showToast("Copy failed"));
       });
 
       // Bottom Nav
@@ -1268,16 +1511,13 @@
         });
       });
 
-      // History clear
       document.getElementById("clear-history-btn")?.addEventListener("click", () => {
         signalHistory = [];
         renderHistory();
       });
 
-      // Compounding calc
       document.getElementById("calc-btn")?.addEventListener("click", calculateCompounding);
 
-      // Pair Search Modal
       document.getElementById("open-pair-modal")?.addEventListener("click", openPairModal);
       document.getElementById("close-pair-modal")?.addEventListener("click", () => {
         document.getElementById("pair-modal")?.classList.remove("open");
@@ -1286,7 +1526,6 @@
         renderPairSearchList(e.target.value);
       });
 
-      // Settings Modal
       document.getElementById("open-settings-btn")?.addEventListener("click", () => {
         document.getElementById("settings-modal")?.classList.add("open");
       });
